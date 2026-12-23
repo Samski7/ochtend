@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faefc6">
+<title>Ochtend</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icoon.png"><link rel="apple-touch-icon" href="icoon.png">
+<style>
+:root{--grond:#faefc6;--inkt:#2e2819;--zacht:#6a5f42;--lijn:#2e281955;--regen:#3b6b87;--f:1;--m:calc(min(1vw,1.7vh)*var(--f))}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--grond);color:var(--inkt);font:20px/1.4 Georgia,"Noto Serif",serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--regen);outline-offset:3px}
+
+#blik{min-height:100vh;min-height:100svh;padding:calc(var(--m)*2.5) 4.5vw;display:flex;flex-direction:column}
+#datum{margin:0;font-size:calc(var(--m)*2.9);color:var(--zacht)}
+#boven{display:grid;grid-template-columns:1fr 1fr;flex:1;align-items:center;padding:calc(var(--m)*1.5) 0}
+#klok{font-size:calc(var(--m)*18);line-height:1;letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums}
+#weer{border-left:1px solid var(--lijn);padding-left:calc(var(--m)*4)}
+h1{font-size:calc(var(--m)*5);line-height:1.12;font-weight:700;margin:0 0 .35em;text-wrap:balance;overflow-wrap:break-word}
+#doe{list-style:none;margin:0;padding:0;font-size:calc(var(--m)*2.7);line-height:1.35}
+#graden{margin:.5em 0 0;font-size:calc(var(--m)*2.3);color:var(--zacht)}
+#agenda{border-top:3px double var(--inkt);padding-top:calc(var(--m)*1.8);min-height:calc(var(--m)*14)}
+h2{font-size:calc(var(--m)*2.3);font-weight:400;font-style:italic;color:var(--zacht);margin:0 0 .3em}
+#dagen{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(var(--m)*4)}
+#dagen ul{list-style:none;margin:0;padding:0;font-size:calc(var(--m)*3);line-height:1.4}
+#morgen{color:var(--zacht)}
+#vandaag[hidden]+#morgen{color:inherit}
+#afval{margin:0 0 .5em;font-size:calc(var(--m)*3.3);font-weight:700}
+#jarig{margin:.8em 0 0;font-size:calc(var(--m)*2.5);font-style:italic}
+#dagen li{display:flex}
+#dagen b{flex:none;width:3.6em;font-weight:400;color:var(--zacht);font-variant-numeric:lining-nums tabular-nums}
+#dagen li span{overflow-wrap:anywhere}
+#leeg,#leegM{margin:0;font-size:calc(var(--m)*2.7)}
+
+#meer{padding:calc(var(--m)*4) 4.5vw;border-top:1px solid var(--lijn)}
+#meer h2{margin-top:0}
+#regen{display:flex;align-items:flex-end;height:calc(var(--m)*13);gap:4px}
+#regen i{flex:1;min-height:3px;background:var(--lijn)}
+#regen i.nat{background:var(--regen)}
+#schaal{display:flex;justify-content:space-between;color:var(--zacht);margin:8px 0 calc(var(--m)*4);font-size:calc(var(--m)*2)}
+#zonuren{font-size:calc(var(--m)*3);margin:0 0 calc(var(--m)*4)}
+#status{color:var(--zacht);font-size:18px}
+.link{border:0;background:none;padding:10px 0;min-height:48px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media (orientation:portrait){
+  :root{--m:calc(1.5vw*var(--f))}
+  #boven{grid-template-columns:1fr;align-content:center;gap:calc(var(--m)*4)}
+  #weer{border:0;padding:0}
+  #dagen{grid-auto-flow:row}
+}
+
+#nacht{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;color:#5e4a17;display:flex;align-items:center;justify-content:center}
+#nachtklok{font-size:min(24vw,40vh);line-height:1;font-variant-numeric:lining-nums tabular-nums}
+
+#inst{max-width:640px;margin:0 auto;padding:30px 22px 60px}
+#inst h1{font-size:36px}
+#inst h2{font-size:24px;font-style:normal;font-weight:700;color:var(--inkt);margin:36px 0 4px}
+#inst p{color:var(--zacht);margin:4px 0}
+#inst label{display:block;margin:14px 0 4px}
+#inst input{width:100%;min-height:50px;padding:8px 12px;border:1px solid var(--zacht);border-radius:4px;background:#fffaf0}
+#inst form button,#treffers button,.vol{min-height:50px;padding:8px 18px;margin-top:12px;border:1px solid var(--inkt);border-radius:4px;background:none;cursor:pointer}
+.vol,#inst form button.vol{background:var(--inkt);color:var(--grond)}
+#treffers button{display:block;width:100%;text-align:left}
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+</style>
+</head>
+<body>
+<main id="dag" hidden>
+  <section id="blik">
+    <p id="datum"></p>
+    <div id="boven">
+      <div id="klok"></div>
+      <div id="weer"><h1 id="kop"></h1><ul id="doe"></ul><p id="graden"></p></div>
+    </div>
+    <div id="agenda"><p id="afval" hidden></p>
+      <div id="dagen"><div id="vandaag"><h2>Vandaag</h2><ul id="lijst"></ul><p id="leeg"></p></div>
+      <div id="morgen"><h2>Morgen</h2><ul id="lijstM"></ul><p id="leegM"></p></div></div>
+      <p id="jarig" hidden></p></div>
+  </section>
+  <section id="meer">
+    <div id="weermeer"><h2 id="regenkop"></h2><div id="regen" aria-hidden="true"></div>
+      <div id="schaal" aria-hidden="true"><span>6 uur</span><span>12 uur</span><span>18 uur</span><span>24 uur</span></div>
+      <p id="zonuren"></p></div>
+    <p id="status"></p>
+    <button class="link" id="naarinst">Instellen</button>
+  </section>
+</main>
+<div id="nacht" hidden><div id="nachtklok"></div></div>
+
+<main id="inst" hidden>
+  <h1>Instellen</h1>
+  <h2>Je gemeente</h2>
+  <p id="plaatsnu">Nog niet gekozen.</p>
+  <form id="zoek"><label for="plaats">Gemeente of postcode</label><input id="plaats" autocomplete="off" required minlength="2"><button>Zoeken</button></form>
+  <p id="zoekstatus" role="status"></p><div id="treffers"></div>
+
+  <h2>Google Agenda</h2>
+  <p>Plak hier de link van je agendascript. Wie die link heeft, kan je afspraken van de komende dagen lezen. Deel hem dus met niemand.</p>
+  <form id="koppel"><label for="link">Link die eindigt op /exec</label><input id="link" type="url" autocomplete="off"><button>Koppelen en testen</button></form>
+  <p id="koppelstatus" role="status"></p>
+
+  <h2>Uren</h2>
+  <form id="uren"><div class="twee">
+    <div><label for="vertrek">Vertrek op werkdagen</label><input type="time" id="vertrek" required></div>
+    <div><label for="terug">Terug thuis</label><input type="time" id="terug" required></div>
+    <div><label for="nachtVan">Nacht begint</label><input type="time" id="nachtVan" required></div>
+    <div><label for="nachtTot">Nacht eindigt</label><input type="time" id="nachtTot" required></div></div></form>
+  <p id="urenstatus" role="status">Wijzigingen worden meteen bewaard.</p>
+  <button class="vol" id="klaar" style="margin-top:28px">Toon het scherm</button>
+</main>
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
